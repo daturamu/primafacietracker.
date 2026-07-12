@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120" fill="none">
+  <defs>
+    <linearGradient id="herwell-grad2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5B9B8C" />
+      <stop offset="100%" stop-color="#3F695E" />
+    </linearGradient>
+    <linearGradient id="leaf-grad2" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#48BB78" />
+      <stop offset="100%" stop-color="#9AE6B4" />
+    </linearGradient>
+  </defs>
+  <g transform="translate(10, 10) scale(0.85)">
+    <circle cx="60" cy="60" r="55" fill="#F0F7F5" />
+    <path d="M60 5 L72 48 L60 57 L48 48 Z" fill="url(#herwell-grad2)" opacity="0.9" />
+    <path d="M115 60 L72 72 L63 60 L72 48 Z" fill="url(#herwell-grad2)" opacity="0.7" />
+    <path d="M60 115 L48 72 L57 60 L48 48 Z" fill="url(#herwell-grad2)" opacity="0.7" />
+    <path d="M5 60 L48 48 L57 60 L48 72 Z" fill="url(#herwell-grad2)" opacity="0.9" />
+    <path d="M60 30 C68 42 75 50 75 60 C75 70 68 78 60 82 C52 78 45 70 45 60 C45 50 52 42 60 30 Z" fill="url(#leaf-grad2)" opacity="0.85" />
+    <circle cx="60" cy="60" r="4" fill="#D47C8E" />
+    <circle cx="60" cy="18" r="2" fill="#5B9B8C" />
+    <circle cx="102" cy="60" r="2" fill="#5B9B8C" />
+    <circle cx="60" cy="102" r="2" fill="#5B9B8C" />
+    <circle cx="18" cy="60" r="2" fill="#5B9B8C" />
+  </g>
+  <text x="130" y="72" font-family="'Inter', system-ui, sans-serif" font-size="52" font-weight="700" fill="#315047" letter-spacing="-1">Herwell</text>
+  <text x="132" y="98" font-family="'Inter', system-ui, sans-serif" font-size="13" font-weight="500" fill="#75BFAA" letter-spacing="3">YOUR HEALTH. YOUR WAY.</text>
+</svg>
