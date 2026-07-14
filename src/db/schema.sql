@@ -66,6 +66,9 @@ CREATE TABLE IF NOT EXISTS providers (
   trained_in_menopause  BOOLEAN DEFAULT false,
   accepts_medicaid      BOOLEAN DEFAULT false,
   accepts_sliding_scale BOOLEAN DEFAULT false,
+  telehealth            TEXT DEFAULT 'in_person' CHECK (telehealth IN ('in_person', 'virtual', 'both')),
+  insurance_accepted    TEXT[] DEFAULT '{}',
+  about_bio             TEXT,
   languages             TEXT[] DEFAULT '{}',
   rating                DOUBLE PRECISION DEFAULT 0,
   review_count          INTEGER DEFAULT 0,
@@ -208,3 +211,63 @@ CREATE TABLE IF NOT EXISTS resources (
 
 CREATE INDEX IF NOT EXISTS idx_resources_condition ON resources (condition);
 CREATE INDEX IF NOT EXISTS idx_resources_published ON resources (is_published);
+
+-- ============================================================
+-- 11. Subscription Plans (product catalog — no PHI)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS subscription_plans (
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  stripe_price_id TEXT UNIQUE NOT NULL,
+  stripe_product_id TEXT NOT NULL,
+  name            TEXT NOT NULL,
+  description     TEXT,
+  tier            TEXT NOT NULL CHECK (tier IN ('free', 'premium')),
+  interval        TEXT NOT NULL CHECK (interval IN ('month', 'year')),
+  amount_cents    INTEGER NOT NULL,
+  currency        TEXT NOT NULL DEFAULT 'usd',
+  is_active       BOOLEAN DEFAULT true,
+  features        JSONB DEFAULT '[]'::jsonb,
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_subscription_plans_tier ON subscription_plans (tier);
+CREATE INDEX IF NOT EXISTS idx_subscription_plans_active ON subscription_plans (is_active);
+
+-- ============================================================
+-- 12. User Subscriptions (tracks user's subscription — PHI)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS user_subscriptions (
+  id                    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id               UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  plan_id               UUID REFERENCES subscription_plans(id) ON DELETE SET NULL,
+  stripe_subscription_id TEXT UNIQUE,
+  stripe_customer_id    TEXT,
+  status                TEXT NOT NULL DEFAULT 'inactive' CHECK (status IN ('active', 'inactive', 'past_due', 'canceled', 'trialing', 'incomplete')),
+  current_period_start  TIMESTAMPTZ,
+  current_period_end    TIMESTAMPTZ,
+  cancel_at_period_end  BOOLEAN DEFAULT false,
+  trial_end             TIMESTAMPTZ,
+  created_at            TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at            TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_user_subscriptions_user_id ON user_subscriptions (user_id);
+CREATE INDEX IF NOT EXISTS idx_user_subscriptions_status ON user_subscriptions (status);
+CREATE INDEX IF NOT EXISTS idx_user_subscriptions_stripe ON user_subscriptions (stripe_subscription_id);
+
+-- ============================================================
+-- 13. Subscription Events (Stripe webhook event log — no PHI)
+-- ============================================================
+CREATE TABLE IF NOT EXISTS subscription_events (
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  stripe_event_id TEXT UNIQUE NOT NULL,
+  event_type      TEXT NOT NULL,
+  subscription_id TEXT,
+  customer_id     TEXT,
+  data_json       JSONB DEFAULT '{}'::jsonb,
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_subscription_events_stripe_id ON subscription_events (stripe_event_id);
+CREATE INDEX IF NOT EXISTS idx_subscription_events_type ON subscription_events (event_type);
